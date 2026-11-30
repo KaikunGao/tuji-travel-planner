@@ -2,7 +2,7 @@ import L from 'leaflet'
 import { useEffect, useRef } from 'react'
 import type { City, TripPlan } from '../types'
 import type { TileSource } from '../lib/storage'
-import { gcj02ToWgs84, haversine, wgs84ToGcj02, type LatLng } from '../lib/geo'
+import { gcj02ToWgs84, haversine, inChina, wgs84ToGcj02, type LatLng } from '../lib/geo'
 import { minutesToHHMM } from '../lib/format'
 
 export const DAY_COLORS = ['#e8553d', '#1f6f78', '#c98a1b', '#7c3aed', '#0e7490', '#15803d', '#be185d', '#4338ca']
@@ -24,6 +24,7 @@ const TILES: Record<TileSource, { url: string; options: L.TileLayerOptions }> = 
 
 interface MapViewProps {
   city: City
+  /** 设置里选的底图；选的是高德而城市在国外时，实际用 OpenStreetMap */
   tileSource: TileSource
   mode: 'overview' | 'plan'
   plan?: TripPlan | null
@@ -70,7 +71,9 @@ const CATEGORY_COLOR: Record<string, string> = {
   宗教: '#9f1239',
 }
 
-export function MapView({ city, tileSource, mode, plan, activeDay = 0, selectedId, onSelect, mustInclude, excluded, startPoint, onMapClick, affected, className = '' }: MapViewProps) {
+export function MapView({ city, tileSource: preferredTile, mode, plan, activeDay = 0, selectedId, onSelect, mustInclude, excluded, startPoint, onMapClick, affected, className = '' }: MapViewProps) {
+  // 高德在国外没有底图内容（只有一片空白）：设置里选的是高德、城市又不在国内时，这张图改用 OpenStreetMap
+  const tileSource: TileSource = preferredTile === 'amap' && !inChina(city.center) ? 'osm' : preferredTile
   const el = useRef<HTMLDivElement>(null)
   const clickRef = useRef(onMapClick)
   clickRef.current = onMapClick

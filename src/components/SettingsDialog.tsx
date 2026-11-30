@@ -6,7 +6,7 @@ import type { Settings, TileSource } from '../lib/storage'
 import { Button, Modal } from './ui'
 
 const TILES: { id: TileSource; name: string; desc: string }[] = [
-  { id: 'amap', name: '高德地图', desc: '中文标注全、国内加载快（默认）；坐标已自动转换' },
+  { id: 'amap', name: '高德地图', desc: '中文标注全、国内加载快（默认）；坐标已自动转换。国外城市自动改用 OpenStreetMap' },
   { id: 'osm', name: 'OpenStreetMap', desc: '国际标准底图，海外城市更详细' },
   { id: 'esri', name: 'Esri 街道图', desc: '备用底图，OSM 加载慢时可切换' },
 ]
