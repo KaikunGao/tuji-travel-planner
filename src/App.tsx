@@ -193,17 +193,6 @@ export default function App() {
         <div className="p-10 text-center text-muted">城市数据不存在。<button type="button" className="text-brand underline" onClick={() => setView({ name: 'home' })}>回首页</button></div>
       )}
 
-      <SettingsDialog
-        open={showSettings}
-        onClose={() => setShowSettings(false)}
-        settings={settings}
-        onChange={setSettings}
-        aiCityCount={aiCities.length}
-        onClearAiCities={() => {
-          if (confirm('确定清除所有 AI 生成的城市吗？相关的已保存行程将无法打开。')) setAiCities([])
-        }}
-      />
-
       <AiCityDialog
         open={FEATURES.aiCity && aiDialog !== null}
         initialName={aiDialog ?? ''}
@@ -214,6 +203,18 @@ export default function App() {
           setAiCities((cs) => [...cs.filter((c) => c.name !== city.name), city])
           setAiDialog(null)
           openCity(city)
+        }}
+      />
+
+      {/* 放在 AI 弹窗后面渲染：从 AI 弹窗点「去设置」时，设置要盖在它上面 */}
+      <SettingsDialog
+        open={showSettings}
+        onClose={() => setShowSettings(false)}
+        settings={settings}
+        onChange={setSettings}
+        aiCityCount={aiCities.length}
+        onClearAiCities={() => {
+          if (confirm('确定清除所有 AI 生成的城市吗？相关的已保存行程将无法打开。')) setAiCities([])
         }}
       />
     </div>

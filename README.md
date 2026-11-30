@@ -49,11 +49,12 @@
 
 内置北京、上海、成都、重庆、西安、杭州、长沙、广州、厦门 9 座城市（198 个景点、172 家餐厅，景点都标了室内 / 半室内 / 露天）。
 
+其他城市（包括国外城市）可以用 AI 生成景点和餐厅数据。这些数据由 Claude 给出、没有逐条核验，室内 / 露天按分类推断，所以预案和「最晚几点进场」在这些城市上只能当参考。
+
 ### 已收起的功能
 
 为了把「改得动」这一件事做透，下面这些旧功能的入口已经隐藏，代码和数据都还在，在 `src/lib/features.ts` 里把对应开关改成 `true` 即可恢复：
 
-- AI 生成任意城市（生成的数据没法核验）
 - 多方案对比（切换方案会丢掉手动调整）
 - 预算页、贴士页（含打包清单）；每天和整份行程的花费合计仍然显示
 - 分享二维码（分享链接保留）
@@ -99,7 +100,7 @@ npx tsx scripts/try-contingency.ts src/data/cities/beijing.ts 3 moderate 2026-11
 
 **网站（GitHub Pages）**：仓库自带 `.github/workflows/deploy.yml`，推送到 `main` 后自动构建并发布到 `https://<用户名>.github.io/<仓库名>/`。Fork 后只需在仓库 Settings → Pages 把 Source 设为 **GitHub Actions**。
 
-**AI 代理（可选，Cloudflare Workers）**：给「AI 生成任意城市」用的，这项功能目前已收起（见上文「已收起的功能」），恢复后才需要。
+**AI 代理（可选，Cloudflare Workers）**：给「AI 生成任意城市」用的，访客不填 Key 也能生成；不部署的话，访客要填自己的 Anthropic API Key。
 
 1. `cd worker && npm install && npx wrangler login`
 2. `npx wrangler kv namespace create QUOTA`，把 id 填进 `worker/wrangler.toml`
@@ -136,7 +137,7 @@ src/
     index.ts               城市注册表
     cities/*.ts            城市数据
   components/              页面与组件（Home、CityPage、PlanPage、DayTimeline、ContingencyTab、ChangeViews、TrackPanel、MapView…）
-worker/                    Cloudflare Worker：AI 请求代理与限流（配合已收起的 AI 功能）
+worker/                    Cloudflare Worker：AI 请求代理与限流（AI 生成城市用）
 scripts/
   validate-city.ts         数据校验
   try-plan.ts              命令行试跑规划
@@ -182,9 +183,11 @@ The real cost of an itinerary is not making it, it is being afraid to touch it a
 
 Beijing, Shanghai, Chengdu, Chongqing, Xi'an, Hangzhou, Changsha, Guangzhou and Xiamen — 198 attractions and 172 restaurants, each attraction tagged indoor / semi-indoor / outdoor.
 
+Any other city, including cities outside China, can be generated with AI. That data comes from Claude and is not verified item by item, and indoor / outdoor is inferred from the category, so treat fallback plans and latest-entry times for those cities as a reference only.
+
 ### Features that are switched off
 
-To focus on change handling, these older features are hidden but not removed; flip the matching switch in `src/lib/features.ts` to bring one back: AI generation of arbitrary cities, plan-variant comparison, the budget and tips tabs, and the share QR code.
+To focus on change handling, these older features are hidden but not removed; flip the matching switch in `src/lib/features.ts` to bring one back: plan-variant comparison, the budget and tips tabs, and the share QR code.
 
 ### How it works
 
@@ -224,7 +227,7 @@ npx tsx scripts/try-contingency.ts src/data/cities/beijing.ts 3 moderate 2026-11
 ### Deploy
 
 - **Site**: push to `main` and the included GitHub Actions workflow builds and publishes to GitHub Pages (set Pages → Source to **GitHub Actions** once after forking).
-- **AI proxy (optional)**: only needed if you switch AI city generation back on. `cd worker`, create a KV namespace, `npx wrangler secret put ANTHROPIC_API_KEY`, `npx wrangler deploy`, then set the repository variable `AI_PROXY_URL`. See [worker/README.md](worker/README.md).
+- **AI proxy (optional)**: lets visitors use AI city generation without their own API key. `cd worker`, create a KV namespace, `npx wrangler secret put ANTHROPIC_API_KEY`, `npx wrangler deploy`, then set the repository variable `AI_PROXY_URL`. See [worker/README.md](worker/README.md).
 
 ### Tech stack
 
