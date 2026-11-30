@@ -29,6 +29,7 @@ import type {
 } from '../types'
 import { DEFAULT_FOOD_PREFS } from '../types'
 import { centroid, estimateLeg, haversine, round1, type LatLng } from './geo'
+import { fareOf } from './fares'
 import { INTEREST_EMOJI, addDays, hhmmToMinutes, parseOpenHours, weekdayOf } from './format'
 
 /** 调试输出钩子（命令行脚本可以挂上 console.log） */
@@ -637,6 +638,7 @@ function scheduleOrdered(
   const foodie = params.interests.includes('美食探店')
   const prefs = params.food ?? DEFAULT_FOOD_PREFS
   const transport: TransportPref = params.transport ?? 'balanced'
+  const fare = fareOf(city) // 当地的票价水平：国外城市和港澳台不按内地票价估
   const variant = opts.variant ?? 'balanced'
   const prefix = opts.resume?.prefix ?? []
   const stops: ScheduleStop[] = [...prefix]
@@ -663,7 +665,7 @@ function scheduleOrdered(
     const pinnedR = pinnedId ? city.restaurants.find((x) => x.id === pinnedId && !used.has(x.id)) : undefined
     const r = pinnedR ?? pickRestaurant(city, pos, to, type, used, tried, foodie, prefs, variant)
     if (!r) return false
-    const leg = estimateLeg(pos, r, transport)
+    const leg = estimateLeg(pos, r, transport, fare)
     let arrive = t + leg.minutes
     if (notBefore !== undefined && arrive < notBefore) arrive = notBefore
     const dur = MEAL_DURATION[type] + (r.waitTime && /排队/.test(r.waitTime) && type !== 'snack' ? 15 : 0)
@@ -705,7 +707,7 @@ function scheduleOrdered(
 
   for (let i = 0; i < ordered.length; i++) {
     const a = ordered[i]
-    const probe = estimateLeg(pos, a, transport)
+    const probe = estimateLeg(pos, a, transport, fare)
     const wouldEnd = t + probe.minutes + a.duration
     // 下一站还没开门、要干等很久：用一顿饭把空档填上
     const [nextOpen] = parseOpenHours(a.openHours)
@@ -729,7 +731,7 @@ function scheduleOrdered(
       hadDinner = addMeal('dinner', a, DINNER_FROM) || true
     }
 
-    const leg = estimateLeg(pos, a, transport)
+    const leg = estimateLeg(pos, a, transport, fare)
     let arrive = t + leg.minutes
     const [open, close] = parseOpenHours(a.openHours)
     let note: string | undefined
@@ -778,7 +780,7 @@ function scheduleOrdered(
     let added = backToCityFirst ? false : addMeal('dinner', null, Math.max(t, DINNER_FROM + 15))
     if (!added && opts.isSuburb) {
       // 远郊附近没有合适的餐厅：先回市区再吃
-      const back = estimateLeg(pos, opts.start, transport)
+      const back = estimateLeg(pos, opts.start, transport, fare)
       pos = opts.start
       t += back.minutes
       applyLeg(back)
@@ -793,7 +795,7 @@ function scheduleOrdered(
     hadDinner = true
   }
 
-  const returnLeg = estimateLeg(pos, opts.start, transport)
+  const returnLeg = estimateLeg(pos, opts.start, transport, fare)
   applyLeg(returnLeg)
 
   const tickets = all.reduce((s, a) => s + a.price, 0)

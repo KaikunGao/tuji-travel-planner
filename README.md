@@ -49,7 +49,7 @@
 
 内置北京、上海、成都、重庆、西安、杭州、长沙、广州、厦门 9 座城市（198 个景点、172 家餐厅，景点都标了室内 / 半室内 / 露天）。
 
-其他城市（包括国外城市）可以用 AI 生成景点和餐厅数据。这些数据由 Claude 给出、没有逐条核验，室内 / 露天按分类推断，所以预案和「最晚几点进场」在这些城市上只能当参考。
+其他城市（包括国外城市）可以用 AI 生成景点和餐厅数据。这些数据由 Claude 给出、没有逐条核验，室内 / 露天按分类推断，所以预案和「最晚几点进场」在这些城市上只能当参考。交通花费按当地的票价水平估算（日本、韩国、港澳台、欧美等 12 个地区各一套，只是量级）。
 
 ### 已收起的功能
 
@@ -183,7 +183,7 @@ The real cost of an itinerary is not making it, it is being afraid to touch it a
 
 Beijing, Shanghai, Chengdu, Chongqing, Xi'an, Hangzhou, Changsha, Guangzhou and Xiamen — 198 attractions and 172 restaurants, each attraction tagged indoor / semi-indoor / outdoor.
 
-Any other city, including cities outside China, can be generated with AI. That data comes from Claude and is not verified item by item, and indoor / outdoor is inferred from the category, so treat fallback plans and latest-entry times for those cities as a reference only.
+Any other city, including cities outside China, can be generated with AI. That data comes from Claude and is not verified item by item, and indoor / outdoor is inferred from the category, so treat fallback plans and latest-entry times for those cities as a reference only. Transport costs use rough local fare levels for 12 regions (Japan, Korea, Hong Kong / Macau / Taiwan, Europe, North America and others).
 
 ### Features that are switched off
 

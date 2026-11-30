@@ -18,11 +18,31 @@ export function haversine(a: LatLng, b: LatLng): number {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
+/** 一个地区的票价水平（人民币），对应 estimateLeg 里三种要花钱的走法。各地的取值见 fares.ts */
+export interface Fare {
+  /** 地铁 / 公交：min(cap, base + step × ⌊公里 / 6⌋) */
+  metro: { base: number; step: number; cap: number }
+  /** 市内打车：flag + max(0, 公里 − freeKm) × perKm */
+  taxi: { flag: number; freeKm: number; perKm: number }
+  /**
+   * 远途（超出地铁范围）：base + 公里 × perKm。
+   * rail 为 true 表示当地出远门一般坐火车 / 长途车（打车贵得离谱），这一段按公共交通算；否则按打车算
+   */
+  far: { base: number; perKm: number; rail?: boolean }
+}
+
+/** 内地的票价水平 */
+export const DOMESTIC_FARE: Fare = {
+  metro: { base: 3, step: 1, cap: 9 },
+  taxi: { flag: 13, freeKm: 3, perKm: 2.5 },
+  far: { base: 15, perKm: 2.3 },
+}
+
 /**
  * 城市内出行估算：步行 / 地铁公交 / 打车，受出行方式偏好影响。
- * 直线距离会乘一个 1.3 的绕行系数再估时间。
+ * 直线距离会乘一个 1.3 的绕行系数再估时间。花费按 fare 给的当地票价水平算，缺省是内地。
  */
-export function estimateLeg(a: LatLng, b: LatLng, pref: TransportPref = 'balanced'): Leg {
+export function estimateLeg(a: LatLng, b: LatLng, pref: TransportPref = 'balanced', fare: Fare = DOMESTIC_FARE): Leg {
   const straight = haversine(a, b)
   const d = straight * 1.3
   const t = THRESHOLDS[pref]
@@ -31,14 +51,21 @@ export function estimateLeg(a: LatLng, b: LatLng, pref: TransportPref = 'balance
     distanceKm: round1(d),
     minutes: d <= 5 ? Math.round(8 + d * 3) : Math.round(12 + d * 2),
     mode: 'taxi',
-    cost: Math.round(13 + Math.max(0, d - 3) * 2.5),
+    cost: Math.round(fare.taxi.flag + Math.max(0, d - fare.taxi.freeKm) * fare.taxi.perKm),
   })
-  const metro = (): Leg => ({ distanceKm: round1(d), minutes: Math.round(12 + d * 2.8), mode: 'metro', cost: Math.min(9, 3 + Math.floor(d / 6)) })
-  const farTaxi = (): Leg => ({ distanceKm: round1(d), minutes: Math.round(15 + d * 1.5), mode: 'taxi', cost: Math.round(15 + d * 2.3) })
+  const metro = (): Leg => ({ distanceKm: round1(d), minutes: Math.round(12 + d * 2.8), mode: 'metro', cost: Math.min(fare.metro.cap, fare.metro.base + fare.metro.step * Math.floor(d / 6)) })
+  // 远途：当地靠火车的（fare.far.rail）按公共交通算；用户选了「打车优先」就还是打车，按当地打车的里程价算。时间两种都按同一个公式
+  const farByRail = Boolean(fare.far.rail) && pref !== 'taxi'
+  const far = (): Leg => ({
+    distanceKm: round1(d),
+    minutes: Math.round(15 + d * 1.5),
+    mode: farByRail ? 'metro' : 'taxi',
+    cost: Math.round(fare.far.rail && !farByRail ? fare.taxi.flag + d * fare.taxi.perKm : fare.far.base + d * fare.far.perKm),
+  })
   if (straight <= t.walk) return walk()
   if (straight <= t.shortTaxi) return taxi()
   if (straight <= t.metro) return metro()
-  return farTaxi()
+  return far()
 }
 
 /** 各偏好下的分段阈值（直线公里）：≤walk 步行，≤shortTaxi 短途打车，≤metro 地铁，否则远途打车 */
