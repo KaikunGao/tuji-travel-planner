@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, Flag, Loader2, Minus, Mountain, Plus, Search, X } from 'lucide-react'
+import { ArrowRight, CalendarDays, Clock, Flag, Loader2, Minus, Mountain, Plus, Search, X } from 'lucide-react'
 import { useState } from 'react'
 import type { City, FoodPrefs, Interest, Pace, PlanParams, TransportPref } from '../types'
 import { DEFAULT_FOOD_PREFS, FOOD_AVOID_OPTIONS, INTERESTS } from '../types'
@@ -68,14 +68,14 @@ export function PlanForm({
       {/* 天数 */}
       <Field label="玩几天" hint={`建议 ${city.suggestedDays}`}>
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => set('days', Math.max(1, value.days - 1))} className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-white hover:bg-paper" aria-label="减少">
+          <button type="button" onClick={() => set('days', Math.max(1, value.days - 1))} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white transition duration-200 hover:border-ink/25 hover:bg-paper active:scale-90" aria-label="减少">
             <Minus size={16} />
           </button>
           <div className="w-16 text-center text-2xl font-extrabold tabular-nums text-ink">
             {value.days}
             <span className="ml-1 text-sm font-medium text-muted">天</span>
           </div>
-          <button type="button" onClick={() => set('days', Math.min(7, value.days + 1))} className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-white hover:bg-paper" aria-label="增加">
+          <button type="button" onClick={() => set('days', Math.min(7, value.days + 1))} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white transition duration-200 hover:border-ink/25 hover:bg-paper active:scale-90" aria-label="增加">
             <Plus size={16} />
           </button>
         </div>
@@ -89,7 +89,7 @@ export function PlanForm({
               key={p}
               type="button"
               onClick={() => set('pace', p)}
-              className={`rounded-xl border px-2 py-2.5 text-left transition ${value.pace === p ? 'border-brand bg-brand-soft' : 'border-line bg-white hover:border-ink/30'}`}
+              className={`rounded-2xl border px-2.5 py-2.5 text-left transition duration-200 active:scale-[0.97] ${value.pace === p ? 'border-brand/60 bg-brand-soft shadow-[0_8px_18px_-10px_rgba(232,85,61,0.55)]' : 'border-line bg-white hover:border-ink/25 hover:bg-paper'}`}
             >
               <div className="text-base">{PACE_LABEL[p].emoji} <span className="text-sm font-bold text-ink">{PACE_LABEL[p].name}</span></div>
               <div className="mt-0.5 text-[11px] leading-snug text-muted">{PACE_LABEL[p].desc}</div>
@@ -137,7 +137,7 @@ export function PlanForm({
               key={t.id}
               type="button"
               onClick={() => set('transport', t.id)}
-              className={`rounded-xl border px-1 py-2 text-center transition ${transport === t.id ? 'border-brand bg-brand-soft' : 'border-line bg-white hover:border-ink/30'}`}
+              className={`rounded-2xl border px-1 py-2 text-center transition duration-200 active:scale-[0.97] ${transport === t.id ? 'border-brand/60 bg-brand-soft shadow-[0_8px_18px_-10px_rgba(232,85,61,0.55)]' : 'border-line bg-white hover:border-ink/25 hover:bg-paper'}`}
             >
               <div className="text-base">{t.emoji}</div>
               <div className="text-xs font-semibold text-ink">{t.name}</div>
@@ -261,9 +261,12 @@ export function PlanForm({
         </label>
       )}
 
-      <Button type="submit" size="lg" className="w-full">
-        生成行程和预案 →
-      </Button>
+      {/* 窄屏上这个按钮在长表单最底下，城市页另有一个固定在屏幕底部的，这里就不重复了 */}
+      <div className="hidden lg:block">
+        <Button type="submit" size="lg" className="w-full">
+          生成行程和预案 <ArrowRight size={18} />
+        </Button>
+      </div>
     </form>
   )
 }
@@ -271,9 +274,9 @@ export function PlanForm({
 function Field({ label, hint, children }: { label: React.ReactNode; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="mb-2 flex items-baseline justify-between">
-        <div className="text-sm font-semibold text-ink">{label}</div>
-        {hint && <div className="text-[11px] text-muted">{hint}</div>}
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <div className="shrink-0 whitespace-nowrap text-sm font-semibold text-ink">{label}</div>
+        {hint && <div className="min-w-0 text-right text-[11px] leading-snug text-muted">{hint}</div>}
       </div>
       {children}
     </div>

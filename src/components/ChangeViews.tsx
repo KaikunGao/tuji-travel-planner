@@ -57,7 +57,7 @@ export function DiffLines({ lines }: { lines: DiffLine[] }) {
 /** 改动之后的回执：动了什么、代价是什么，可以一键撤销 */
 export function ChangeBanner({ summary, lines, onUndo, onDismiss }: { summary: string; lines: DiffLine[]; onUndo: () => void; onDismiss: () => void }) {
   return (
-    <div className="no-print rounded-2xl border border-teal/30 bg-teal-soft p-4">
+    <div className="tj-pop no-print rounded-3xl border border-teal/25 bg-teal-soft p-4 sm:px-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-xs text-teal">刚才的改动</div>
@@ -113,7 +113,7 @@ export function CutOptionsPanel({
   onClose: () => void
 }) {
   return (
-    <div className="no-print rounded-2xl border border-line bg-white p-4 shadow-card">
+    <div className="tj-pop no-print rounded-3xl border border-ink/[0.05] bg-white p-4 shadow-card sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-sm font-bold text-ink">想轻松点，先砍谁</div>

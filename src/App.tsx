@@ -129,23 +129,23 @@ export default function App() {
 
   return (
     <div className="min-h-full">
-      {/* 顶栏 */}
-      <nav className="no-print sticky top-0 z-[800] border-b border-line/80 bg-paper/85 backdrop-blur">
+      {/* 顶栏：毛玻璃，滚动时内容从下面透上来 */}
+      <nav className="tj-frost no-print sticky top-0 z-[800] border-b border-ink/[0.06]">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <button type="button" onClick={() => setView({ name: 'home' })} className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand text-white shadow-sm shadow-brand/40">
+          <button type="button" onClick={() => setView({ name: 'home' })} className="group flex items-center gap-2.5 rounded-full pr-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-[linear-gradient(160deg,#f6805f,#dc4630)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_14px_-6px_rgba(224,74,50,0.8)] transition-transform duration-300 ease-out group-hover:rotate-[18deg]">
               <Compass size={18} />
             </span>
             <span className="text-lg font-extrabold tracking-tight text-ink">途迹</span>
-            <span className="hidden text-xs text-muted sm:inline">· 改得动的旅行行程</span>
+            <span className="hidden text-xs text-muted sm:inline">改得动的旅行行程</span>
           </button>
           <div className="flex items-center gap-1">
             {view.name !== 'home' && (
-              <button type="button" onClick={() => setView({ name: 'home' })} className="rounded-lg px-3 py-1.5 text-sm text-muted hover:bg-ink/5 hover:text-ink">
+              <button type="button" onClick={() => setView({ name: 'home' })} className="rounded-full px-3.5 py-1.5 text-sm text-muted transition hover:bg-ink/[0.06] hover:text-ink active:scale-95">
                 首页
               </button>
             )}
-            <button type="button" onClick={() => setShowSettings(true)} className="rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-ink" aria-label="设置">
+            <button type="button" onClick={() => setShowSettings(true)} className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition hover:bg-ink/[0.06] hover:text-ink active:scale-90" aria-label="设置">
               <SettingsIcon size={18} />
             </button>
           </div>

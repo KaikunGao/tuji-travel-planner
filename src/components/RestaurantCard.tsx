@@ -49,7 +49,7 @@ export function RestaurantCard({
   const [open, setOpen] = useState(defaultOpen)
   const emoji = cuisineEmoji(r.cuisine)
   return (
-    <div className="rounded-2xl border border-line bg-white p-4 shadow-card">
+    <div className="rounded-3xl border border-ink/[0.05] bg-white p-4 shadow-card transition-shadow duration-300 hover:shadow-lift sm:p-5">
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-paper text-2xl">{emoji}</div>
         <div className="min-w-0 flex-1">

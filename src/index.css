@@ -2,35 +2,255 @@
 
 @theme {
   --color-brand: #e8553d;
-  --color-brand-dark: #c6432e;
-  --color-brand-soft: #fdece7;
+  --color-brand-dark: #c9412b;
+  --color-brand-soft: #fdeee9;
   --color-teal: #1f6f78;
-  --color-teal-soft: #e3f1f2;
+  --color-teal-soft: #e4f1f2;
   --color-xhs: #ff2442;
-  --color-paper: #fbf8f3;
-  --color-ink: #1f2328;
-  --color-muted: #6b7280;
-  --color-line: #ebe5dc;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-  --shadow-card: 0 1px 2px rgba(31, 35, 40, 0.04), 0 8px 24px -12px rgba(31, 35, 40, 0.18);
+  --color-paper: #f6f4f0;
+  --color-ink: #17191e;
+  --color-muted: #6b717d;
+  --color-line: #e9e5de;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  /* 圆角整体放大一档：卡片更圆润，和毛玻璃、胶囊按钮是一套语言 */
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+  /* 阴影分三层：贴边的发丝线、近处的小投影、远处的大柔光，叠起来才有「浮着」的感觉 */
+  --shadow-card: 0 0 0 1px rgba(23, 25, 30, 0.03), 0 1px 2px rgba(23, 25, 30, 0.04), 0 10px 28px -14px rgba(23, 25, 30, 0.16);
+  --shadow-lift: 0 0 0 1px rgba(23, 25, 30, 0.04), 0 2px 4px rgba(23, 25, 30, 0.05), 0 22px 44px -18px rgba(23, 25, 30, 0.28);
+  --shadow-float: 0 0 0 1px rgba(23, 25, 30, 0.05), 0 8px 16px -6px rgba(23, 25, 30, 0.12), 0 32px 64px -24px rgba(23, 25, 30, 0.38);
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 html, body, #root { height: 100%; }
+html { scroll-behavior: smooth; }
 body {
-  background: var(--color-paper);
+  /* 纸色底上叠两团很淡的暖光和冷光，毛玻璃的导航栏和弹窗才有东西可透 */
+  background:
+    radial-gradient(1100px 560px at 10% -8%, rgba(232, 85, 61, 0.075), transparent 62%),
+    radial-gradient(980px 520px at 94% -6%, rgba(31, 111, 120, 0.085), transparent 62%),
+    var(--color-paper);
+  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: rgba(232, 85, 61, 0.22); }
+
+@layer base {
+  h1, h2, h3 { letter-spacing: -0.015em; }
+  /* 键盘聚焦时统一一圈柔和的品牌色描边；鼠标点击不出现 */
+  :where(a, button, summary, [role='button'], [tabindex]):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-brand) 60%, transparent);
+    outline-offset: 2px;
+  }
+  /* 输入框聚焦：边框变品牌色，外面一圈淡淡的光晕 */
+  :where(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea):focus-visible {
+    border-color: color-mix(in srgb, var(--color-brand) 55%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand) 14%, transparent);
+  }
+  :where(input, select, textarea) { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+  :where(button, a) { -webkit-tap-highlight-color: transparent; }
+}
+
+@layer components {
+  /* ---- 毛玻璃：深色背景上用 ---- */
+  .tj-glass {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 24px 48px -24px rgba(0, 0, 0, 0.65);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+  }
+  .tj-glass-chip {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+    transition: background-color 0.2s ease, transform 0.2s var(--ease-out-soft);
+  }
+  .tj-glass-chip:hover { background: rgba(255, 255, 255, 0.22); }
+  .tj-glass-chip:active { transform: scale(0.96); }
+  /* ---- 毛玻璃：浅色背景上用（导航栏、弹窗、浮层） ---- */
+  .tj-frost {
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+  }
+
+  /* ---- 首屏：暮色天空 ---- */
+  .tj-hero-sky {
+    --sun-x: 50%;
+    --sun-y: 83%;
+    /* 光束那一层比首屏高出 30%，太阳在它里面的纵向位置要换算一下 */
+    --ray-y: calc((30% + var(--sun-y)) / 1.3);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    isolation: isolate;
+    background:
+      radial-gradient(75% 55% at var(--sun-x) var(--sun-y), rgba(255, 178, 118, 0.95) 0%, rgba(240, 106, 79, 0.72) 22%, rgba(168, 62, 112, 0.42) 46%, rgba(70, 44, 120, 0) 72%),
+      linear-gradient(180deg, #060916 0%, #0b1130 30%, #1a1a48 54%, #3b2259 74%, #7a3558 100%);
+  }
+  @media (min-width: 640px) {
+    .tj-hero-sky { --sun-y: 80%; }
+  }
+  /* 星星：只在上半部分，往地平线淡出 */
+  .tj-hero-stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.2px 1.2px at 6% 14%, rgba(255, 255, 255, 0.9), transparent 70%),
+      radial-gradient(1px 1px at 13% 32%, rgba(255, 255, 255, 0.7), transparent 70%),
+      radial-gradient(1.4px 1.4px at 21% 9%, rgba(255, 255, 255, 0.85), transparent 70%),
+      radial-gradient(1px 1px at 29% 24%, rgba(255, 255, 255, 0.6), transparent 70%),
+      radial-gradient(1.2px 1.2px at 37% 6%, rgba(255, 255, 255, 0.8), transparent 70%),
+      radial-gradient(1px 1px at 44% 17%, rgba(255, 255, 255, 0.55), transparent 70%),
+      radial-gradient(1.5px 1.5px at 53% 4%, rgba(255, 255, 255, 0.9), transparent 70%),
+      radial-gradient(1px 1px at 61% 21%, rgba(255, 255, 255, 0.6), transparent 70%),
+      radial-gradient(1.2px 1.2px at 68% 10%, rgba(255, 255, 255, 0.8), transparent 70%),
+      radial-gradient(1px 1px at 76% 28%, rgba(255, 255, 255, 0.65), transparent 70%),
+      radial-gradient(1.4px 1.4px at 83% 7%, rgba(255, 255, 255, 0.85), transparent 70%),
+      radial-gradient(1px 1px at 90% 19%, rgba(255, 255, 255, 0.6), transparent 70%),
+      radial-gradient(1.2px 1.2px at 96% 35%, rgba(255, 255, 255, 0.7), transparent 70%),
+      radial-gradient(1px 1px at 3% 40%, rgba(255, 255, 255, 0.5), transparent 70%),
+      radial-gradient(1px 1px at 48% 36%, rgba(255, 255, 255, 0.45), transparent 70%),
+      radial-gradient(1px 1px at 72% 42%, rgba(255, 255, 255, 0.4), transparent 70%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 60%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 60%);
+    animation: tj-twinkle 6s ease-in-out infinite alternate;
+  }
+  /* 丁达尔光：从太阳的位置放射出去的光束，两层粗细不同、慢慢摆动 */
+  .tj-hero-rays {
+    position: absolute;
+    inset: -30% -20% 0;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    filter: blur(5px);
+    -webkit-mask-image: radial-gradient(62% 74% at 50% var(--ray-y), #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 74%);
+    mask-image: radial-gradient(62% 74% at 50% var(--ray-y), #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 74%);
+  }
+  .tj-hero-rays::before,
+  .tj-hero-rays::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% var(--ray-y);
+  }
+  .tj-hero-rays::before {
+    background: repeating-conic-gradient(from 0deg at 50% var(--ray-y), rgba(255, 214, 170, 0) 0deg, rgba(255, 214, 170, 0.16) 2deg, rgba(255, 214, 170, 0) 5deg, rgba(255, 214, 170, 0) 11deg);
+    animation: tj-rays-a 16s ease-in-out infinite alternate;
+  }
+  .tj-hero-rays::after {
+    background: repeating-conic-gradient(from 3deg at 50% var(--ray-y), rgba(255, 190, 150, 0) 0deg, rgba(255, 190, 150, 0.1) 1.2deg, rgba(255, 190, 150, 0) 3deg, rgba(255, 190, 150, 0) 17deg);
+    animation: tj-rays-b 22s ease-in-out infinite alternate;
+  }
+  .tj-hero-sun {
+    position: absolute;
+    left: var(--sun-x);
+    top: var(--sun-y);
+    width: 150px;
+    height: 150px;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    background: radial-gradient(circle, #fff3dc 0%, #ffd29a 30%, rgba(255, 160, 104, 0.55) 55%, rgba(255, 140, 90, 0) 72%);
+    filter: blur(1px);
+  }
+  .tj-hero-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(4, 6, 16, 0.55) 100%);
+    pointer-events: none;
+  }
+  /* 胶片颗粒：一小块 SVG 噪点平铺，叠在渐变上去掉「塑料感」 */
+  .tj-grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  /* ---- 城市卡 / 城市头图：城市自己的两色渐变 + 一束左上的主光 + 右下的暗角 ---- */
+  .tj-poster {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(90% 75% at 12% -5%, rgba(255, 255, 255, 0.32), transparent 56%),
+      radial-gradient(85% 70% at 105% 110%, rgba(0, 0, 0, 0.42), transparent 62%),
+      linear-gradient(180deg, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.4) 100%),
+      linear-gradient(140deg, var(--g0), var(--g1));
+  }
+  .tj-poster-mark {
+    position: absolute;
+    right: -0.05em;
+    top: 22%;
+    z-index: -1;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+    user-select: none;
+  }
+  /* 悬停时扫过一道高光 */
+  .tj-shine::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.22) 50%, transparent 62%);
+    transform: translateX(-120%);
+    transition: transform 0.9s var(--ease-out-soft);
+    pointer-events: none;
+  }
+  .group:hover .tj-shine::before { transform: translateX(120%); }
+
+  /* ---- 进场动效 ---- */
+  .tj-rise { animation: tj-rise 0.7s var(--ease-out-soft) both; animation-delay: calc(var(--i, 0) * 55ms); }
+  .tj-fade { animation: tj-fade 0.35s ease both; }
+  .tj-pop { animation: tj-pop 0.26s var(--ease-out-soft) both; }
+  .tj-overlay { animation: tj-fade 0.22s ease both; }
+  .tj-modal { animation: tj-sheet 0.34s var(--ease-out-soft) both; }
+  @media (min-width: 640px) {
+    .tj-modal { animation: tj-pop 0.28s var(--ease-out-soft) both; }
+  }
+  .tj-toast { animation: tj-toast 0.32s var(--ease-out-soft) both; }
+}
+
+@keyframes tj-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes tj-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tj-pop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes tj-sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes tj-toast { from { opacity: 0; transform: translate(-50%, 12px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes tj-twinkle { from { opacity: 0.65; } to { opacity: 1; } }
+@keyframes tj-rays-a { from { transform: rotate(-2.5deg); opacity: 0.75; } to { transform: rotate(2.5deg); opacity: 1; } }
+@keyframes tj-rays-b { from { transform: rotate(3deg); opacity: 1; } to { transform: rotate(-3deg); opacity: 0.6; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
 /* ---- Leaflet 自定义标记 ---- */
-.tj-map { width: 100%; height: 100%; min-height: 240px; background: #e9eef0; border-radius: inherit; }
+.tj-map { width: 100%; height: 100%; min-height: 240px; background: #eceff0; border-radius: inherit; isolation: isolate; }
 .tj-map .leaflet-container { font-family: inherit; }
 .tj-marker {
   display: flex; align-items: center; justify-content: center;
   border-radius: 9999px; background: var(--c); color: #fff; font-weight: 700;
-  border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); line-height: 1;
-  transition: transform .15s ease;
+  border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.28), 0 8px 16px -6px rgba(0,0,0,.3); line-height: 1;
+  transition: transform .2s cubic-bezier(.2,.8,.2,1);
 }
 .tj-marker:hover { transform: scale(1.12); }
 .tj-marker-meal { background: #fff; color: var(--c); border-color: var(--c); }
@@ -42,14 +262,23 @@ body {
 .tj-dot:hover { transform: scale(1.3); }
 .tj-dot-ring { box-shadow: 0 0 0 3px #e8553d, 0 1px 4px rgba(0,0,0,.3); }
 .tj-dot-faded { opacity: .3; filter: grayscale(1); }
-.leaflet-tooltip { font-size: 12px; border-radius: 8px; padding: 4px 8px; border: 1px solid #ebe5dc; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.leaflet-tooltip { font-size: 12px; border-radius: 10px; padding: 5px 9px; border: 1px solid rgba(23,25,30,.06); background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 8px 20px -8px rgba(23,25,30,.25); color: var(--color-ink); }
+.leaflet-tooltip::before { display: none; }
+.tj-map .leaflet-bar { border: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgba(23,25,30,.06), 0 8px 20px -8px rgba(23,25,30,.3); }
+.tj-map .leaflet-bar a { width: 34px; height: 34px; line-height: 34px; color: var(--color-ink); background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); border-bottom-color: rgba(23,25,30,.07); transition: background-color .2s ease; }
+.tj-map .leaflet-bar a:hover { background: #fff; }
+.tj-map .leaflet-control-attribution { background: rgba(255,255,255,.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top-left-radius: 10px; padding: 1px 8px; font-size: 10px; color: var(--color-muted); }
 
 /* ---- 细滚动条 ---- */
 .tj-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
-.tj-scroll::-webkit-scrollbar-thumb { background: #ddd6ca; border-radius: 9999px; }
+.tj-scroll::-webkit-scrollbar-thumb { background: rgba(23,25,30,.14); border-radius: 9999px; }
+.tj-scroll::-webkit-scrollbar-thumb:hover { background: rgba(23,25,30,.26); }
+.tj-noscrollbar { scrollbar-width: none; }
+.tj-noscrollbar::-webkit-scrollbar { display: none; }
 
 /* ---- 打印 ---- */
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; }
+  * { animation: none !important; }
 }

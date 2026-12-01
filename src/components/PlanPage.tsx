@@ -1,6 +1,6 @@
 import { ArrowLeft, BarChart3, CalendarPlus, Check, Copy, Download, GitCompare, Link2, Map as MapIcon, Printer, Save, Share2, X } from 'lucide-react'
 import QRCode from 'qrcode'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { City, PlanVariant, Restaurant, TripPlan } from '../types'
 import { describeDiff, diffPlans, isEmptyDiff, summarizeDiff, type PlanDiff } from '../lib/change'
 import { copyText, downloadText, planToMarkdown } from '../lib/export'
@@ -126,10 +126,11 @@ export function PlanPage({
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-4 sm:px-6">
       {/* 顶部 */}
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <button type="button" onClick={onBack} className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+        <button type="button" onClick={onBack} className="-ml-2 inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm text-muted transition hover:bg-ink/[0.06] hover:text-ink active:scale-95">
           <ArrowLeft size={16} /> 返回修改偏好
         </button>
-        <div className="flex flex-wrap gap-2">
+        {/* 窄屏：一行横向滑动，不换行；宽屏照常排开 */}
+        <div className="tj-noscrollbar -mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0">
           <Button variant="secondary" size="sm" onClick={() => { setSaveName(title); setSaving(true) }}>
             <Save size={14} /> 保存
           </Button>
@@ -168,12 +169,12 @@ export function PlanPage({
       </div>
 
       {/* 标题 */}
-      <header className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-ink">
+      <header className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="tj-rise">
+          <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-[2.5rem] sm:leading-tight">
             {city.emoji} {title}
           </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
             <Badge tone="brand">{PACE_LABEL[plan.params.pace].emoji} {PACE_LABEL[plan.params.pace].name}节奏</Badge>
             {plan.variant && plan.variant !== 'balanced' && <Badge tone="teal">{VARIANT_LABEL[plan.variant].emoji} {VARIANT_LABEL[plan.variant].name}方案</Badge>}
             {plan.params.interests.map((i) => (
@@ -182,7 +183,7 @@ export function PlanPage({
             {plan.params.startDate && <Badge tone="teal">{plan.params.startDate} 出发</Badge>}
           </div>
         </div>
-        <div className="flex gap-5 text-sm text-muted">
+        <div className="tj-rise grid grid-cols-2 gap-y-3 rounded-3xl border border-ink/[0.05] bg-white py-4 text-muted shadow-card sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-ink/[0.07] sm:py-3" style={{ '--i': 1 } as CSSProperties}>
           <Stat n={totals.attractions} label="个景点" />
           <Stat n={totals.meals} label="顿美食" />
           <Stat n={formatKm(totals.distanceKm)} label="总路程" />
@@ -192,14 +193,14 @@ export function PlanPage({
 
       {/* 建议 */}
       {plan.suggestions.length > 0 && showSuggestions && (
-        <div className="no-print mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="no-print mt-5 rounded-3xl border border-amber-200/80 bg-amber-50/80 p-4 text-sm leading-relaxed text-amber-900 sm:px-5">
           <div className="flex items-start justify-between gap-3">
             <ul className="space-y-1">
               {plan.suggestions.map((s) => (
                 <li key={s}>{s}</li>
               ))}
             </ul>
-            <button type="button" onClick={() => setShowSuggestions(false)} className="shrink-0 rounded-md p-1 text-amber-700 hover:bg-amber-100" aria-label="收起">
+            <button type="button" onClick={() => setShowSuggestions(false)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-amber-700 transition hover:bg-amber-100 active:scale-90" aria-label="收起">
               <X size={14} />
             </button>
           </div>
@@ -210,7 +211,12 @@ export function PlanPage({
         {/* 左侧 */}
         <div className="min-w-0">
           {/* Tabs */}
-          <div className="no-print flex gap-1 rounded-2xl border border-line bg-white p-1 shadow-card">
+          <div className="no-print relative grid rounded-full bg-ink/[0.06] p-1" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute bottom-1 left-1 top-1 rounded-full bg-white shadow-[0_0_0_1px_rgba(23,25,30,0.04),0_2px_4px_rgba(23,25,30,0.06),0_8px_18px_-8px_rgba(23,25,30,0.25)] transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+              style={{ width: `calc((100% - 0.5rem) / ${TABS.length})`, transform: `translateX(${Math.max(0, TABS.findIndex((x) => x.id === tab)) * 100}%)` }}
+            />
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -219,7 +225,8 @@ export function PlanPage({
                   if (t.id === 'backup' && tab !== 'backup') track('intent', 'backup')
                   setTab(t.id)
                 }}
-                className={`flex-1 whitespace-nowrap rounded-xl px-1.5 py-2 text-sm font-medium transition sm:px-3 ${tab === t.id ? 'bg-ink text-white' : 'text-muted hover:bg-paper hover:text-ink'}`}
+                aria-pressed={tab === t.id}
+                className={`relative z-[1] whitespace-nowrap rounded-full px-1.5 py-2 text-sm transition-colors duration-200 sm:px-3 ${tab === t.id ? 'font-semibold text-ink' : 'font-medium text-muted hover:text-ink'}`}
               >
                 <span className="mr-1">{t.emoji}</span>
                 {t.name}
@@ -231,14 +238,14 @@ export function PlanPage({
             {tab === 'itinerary' && (
               <div className="flex flex-col gap-4">
                 {/* 天 */}
-                <div className="no-print flex gap-2 overflow-x-auto pb-1 tj-scroll">
+                <div className="no-print tj-noscrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-2 pt-1">
                   {plan.days.map((d, i) => (
                     <button
                       key={d.day}
                       type="button"
                       onClick={() => { setActiveDay(i); setSelectedId(null) }}
-                      className={`shrink-0 rounded-xl border px-3 py-2 text-left transition ${i === activeDay ? 'border-transparent text-white shadow' : 'border-line bg-white text-ink hover:border-ink/30'}`}
-                      style={i === activeDay ? { background: DAY_COLORS[i % DAY_COLORS.length] } : undefined}
+                      className={`shrink-0 rounded-2xl border px-3.5 py-2 text-left transition duration-200 ease-out active:scale-[0.97] ${i === activeDay ? 'border-transparent text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_10px_20px_-10px_var(--c)]' : 'border-ink/[0.06] bg-white text-ink hover:-translate-y-0.5 hover:shadow-card'}`}
+                      style={i === activeDay ? ({ background: DAY_COLORS[i % DAY_COLORS.length], '--c': DAY_COLORS[i % DAY_COLORS.length] } as CSSProperties) : undefined}
                     >
                       <div className="text-xs font-bold">Day {d.day}</div>
                       <div className={`mt-0.5 max-w-[9rem] truncate text-[11px] ${i === activeDay ? 'text-white/85' : 'text-muted'}`}>{d.title}</div>
@@ -277,7 +284,7 @@ export function PlanPage({
                   />
                 )}
                 {skipped.length > 0 && (
-                  <div className="no-print rounded-2xl border border-line bg-white/70 p-4">
+                  <div className="no-print rounded-3xl border border-ink/[0.06] bg-white/70 p-4 sm:p-5">
                     <div className="text-sm font-semibold text-ink">没排进去的景点（{skipped.length}）</div>
                     <div className="mt-2 flex flex-col gap-1.5">
                       {skipped.map((s) => (
@@ -323,7 +330,7 @@ export function PlanPage({
 
         {/* 右侧地图 */}
         <aside className="no-print hidden lg:block">
-          <div className="sticky top-20 overflow-hidden rounded-3xl border border-line bg-white shadow-card" style={{ height: 'calc(100vh - 6.5rem)' }}>
+          <div className="sticky top-20 overflow-hidden rounded-[2rem] border border-ink/[0.05] bg-white shadow-lift" style={{ height: 'calc(100vh - 6.5rem)' }}>
             <MapView city={city} tileSource={settings.tileSource} mode="plan" plan={plan} activeDay={activeDay} selectedId={selectedId} onSelect={handleSelectFromMap} affected={affected} />
             <MapLegend plan={plan} activeDay={activeDay} onPick={(i) => { setActiveDay(i); setTab('itinerary') }} affected={affected.size > 0} />
           </div>
@@ -332,11 +339,11 @@ export function PlanPage({
 
       {/* 手机端全屏地图 */}
       {mobileMap && (
-        <div className="fixed inset-0 z-[900] flex flex-col bg-paper lg:hidden">
-          <div className="flex items-center justify-between border-b border-line bg-white px-4 py-3">
-            <div className="font-bold text-ink">Day {plan.days[activeDay]?.day} 路线</div>
-            <button type="button" onClick={() => setMobileMap(false)} className="rounded-full p-1.5 hover:bg-ink/5" aria-label="关闭">
-              <X size={18} />
+        <div className="tj-overlay fixed inset-0 z-[900] flex flex-col bg-paper lg:hidden">
+          <div className="tj-frost flex items-center justify-between border-b border-ink/[0.06] px-4 py-3">
+            <div className="font-bold tracking-tight text-ink">Day {plan.days[activeDay]?.day} 路线</div>
+            <button type="button" onClick={() => setMobileMap(false)} className="flex h-8 w-8 items-center justify-center rounded-full bg-ink/[0.06] text-muted transition hover:bg-ink/10 hover:text-ink active:scale-90" aria-label="关闭">
+              <X size={16} />
             </button>
           </div>
           <div className="relative flex-1">
@@ -442,7 +449,7 @@ export function PlanPage({
       </Modal>
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-[1100] -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-sm text-white shadow-lg">
+        <div role="status" className="tj-toast fixed bottom-6 left-1/2 z-[1100] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border border-white/10 bg-ink/85 px-4 py-2.5 text-sm text-white shadow-float backdrop-blur-xl">
           <Share2 size={14} className="mr-1.5 inline -mt-0.5" />
           {toast}
         </div>
@@ -462,9 +469,9 @@ function Metric({ label, value }: { label: string; value: string }) {
 
 function Stat({ n, label }: { n: number | string; label: string }) {
   return (
-    <div className="text-right">
-      <div className="text-xl font-extrabold tabular-nums text-ink">{n}</div>
-      <div className="text-[11px]">{label}</div>
+    <div className="px-4 text-center sm:px-6">
+      <div className="whitespace-nowrap text-lg font-extrabold tabular-nums tracking-tight text-ink sm:text-2xl">{n}</div>
+      <div className="mt-0.5 whitespace-nowrap text-[11px]">{label}</div>
     </div>
   )
 }
@@ -473,7 +480,7 @@ function MapLegend({ plan, activeDay, onPick, affected }: { plan: TripPlan; acti
   return (
     <div className="pointer-events-none absolute inset-x-3 bottom-3 z-[500] flex flex-wrap gap-1.5">
       {affected && (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-teal/40 bg-white/95 px-2.5 py-1 text-xs text-teal shadow backdrop-blur">
+        <span className="tj-frost inline-flex items-center gap-1.5 rounded-full border border-teal/40 px-2.5 py-1 text-xs text-teal shadow-card">
           <span className="h-2.5 w-2.5 rounded-full ring-2 ring-teal" />
           青色圈 = 这次改动影响到的站
         </span>
@@ -483,7 +490,7 @@ function MapLegend({ plan, activeDay, onPick, affected }: { plan: TripPlan; acti
           key={d.day}
           type="button"
           onClick={() => onPick(i)}
-          className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full border bg-white/95 px-2.5 py-1 text-xs shadow backdrop-blur ${i === activeDay ? 'border-ink font-semibold text-ink' : 'border-line text-muted'}`}
+          className={`tj-frost pointer-events-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs shadow-card transition duration-200 active:scale-95 ${i === activeDay ? 'border-ink/70 font-semibold text-ink' : 'border-ink/[0.06] text-muted hover:text-ink'}`}
         >
           <span className="h-2.5 w-2.5 rounded-full" style={{ background: DAY_COLORS[i % DAY_COLORS.length] }} />
           Day {d.day}

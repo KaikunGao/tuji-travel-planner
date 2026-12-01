@@ -79,7 +79,7 @@ export function DayTimeline({ city, plan, dayIdx, selectedId, onSelect, onPlanCh
   return (
     <div className="flex flex-col gap-4">
       {/* 当天概览 */}
-      <div className="rounded-2xl border border-line bg-white p-4 shadow-card">
+      <div className="rounded-3xl border border-ink/[0.05] bg-white p-4 shadow-card sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -140,7 +140,7 @@ export function DayTimeline({ city, plan, dayIdx, selectedId, onSelect, onPlanCh
       {/* 行中进度 */}
       {past && <div className="no-print rounded-2xl border border-line bg-white/70 px-4 py-3 text-sm text-muted">这一天已经过去了，不能再改。</div>}
       {inProgress && plan.progress && (
-        <div className="no-print flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-brand/30 bg-brand-soft px-4 py-3 text-sm text-ink">
+        <div className="no-print flex flex-wrap items-center gap-x-3 gap-y-2 rounded-3xl border border-brand/25 bg-brand-soft px-4 py-3 text-sm text-ink sm:px-5">
           <span className="inline-flex items-center gap-1 font-semibold text-brand-dark">
             <MapPin size={15} /> 行中
           </span>
@@ -421,7 +421,7 @@ function AttractionStop({
     <div
       id={`stop-${stop.id}`}
       onClick={onSelect}
-      className={`relative rounded-2xl border bg-white p-4 shadow-card transition ${selected ? 'border-brand ring-2 ring-brand/20' : 'border-line'} ${done ? 'opacity-60' : ''}`}
+      className={`relative rounded-3xl border bg-white p-4 shadow-card transition-[box-shadow,border-color,opacity] duration-300 ease-out hover:shadow-lift sm:p-5 ${selected ? 'border-brand/70 ring-4 ring-brand/10' : 'border-ink/[0.05]'} ${done ? 'opacity-60' : ''}`}
     >
       <div className="flex gap-3">
         <div className="flex flex-col items-center">
@@ -580,7 +580,7 @@ function MealStop({
     <div
       id={`stop-${stop.id}`}
       onClick={onSelect}
-      className={`rounded-2xl border border-dashed bg-[#fffaf7] p-4 transition ${selected ? 'border-xhs ring-2 ring-xhs/15' : 'border-brand/40'} ${done ? 'opacity-60' : ''}`}
+      className={`rounded-3xl border border-dashed bg-[#fffaf7] p-4 transition-[box-shadow,border-color,opacity] duration-300 ease-out hover:shadow-card sm:p-5 ${selected ? 'border-xhs ring-4 ring-xhs/10' : 'border-brand/35'} ${done ? 'opacity-60' : ''}`}
     >
       <div className="flex gap-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-brand bg-white text-base">{cuisineEmoji(r.cuisine)}</span>
