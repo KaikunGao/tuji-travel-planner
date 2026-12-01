@@ -16,9 +16,9 @@
 </p>
 
 <p align="center">
-  <a href="https://kaikungao.github.io/tuji-travel-planner/"><img src="docs/screenshots/home.jpg" width="32%" alt="首页：选择城市"></a>
+  <a href="https://kaikungao.github.io/tuji-travel-planner/"><img src="docs/screenshots/home.jpg" width="32%" alt="首页：暮色首屏和目的地搜索"></a>
   <a href="https://kaikungao.github.io/tuji-travel-planner/"><img src="docs/screenshots/plan.jpg" width="32%" alt="行程页：改动之后的代价回执与地图上受影响的站"></a>
-  <a href="https://kaikungao.github.io/tuji-travel-planner/"><img src="docs/screenshots/backup.jpg" width="32%" alt="预案页：下雨、走不动了、某个点去不了、排队太久"></a>
+  <a href="https://kaikungao.github.io/tuji-travel-planner/"><img src="docs/screenshots/backup.jpg" width="32%" alt="预案页：到晚了、下雨、走不动了、某个点去不了、排队太久"></a>
 </p>
 
 ---
